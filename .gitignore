@@ -1,0 +1,13 @@
+/target/
+*.log
+*.pdb
+/trayhome-tree.txt
+/settings.json
+/settings.json.bak
+/trayhome.json
+/.vs/
+
+/ai_out/99_临时文件/
+/ai_out/00_当前成果/TrayHome-*-win-x64/
+/ai_out/00_当前成果/*.zip
+/ai_out/00_当前成果/SHA256SUMS.txt

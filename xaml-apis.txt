@@ -1,0 +1,83 @@
+Windows.UI.Xaml.FrameworkElement::Name
+Windows.UI.Xaml.FrameworkElement::DataContext
+Windows.UI.Xaml.FrameworkElement::ActualWidth
+Windows.UI.Xaml.FrameworkElement::ActualHeight
+Windows.UI.Xaml.FrameworkElement::{Width, Height, RequestedTheme}
+Windows.UI.Xaml.FrameworkElement::IsLoaded
+Windows.UI.Xaml.Hosting.DesktopWindowXamlSource::Content
+Windows.UI.Xaml.UIElement::XamlRoot
+Windows.UI.Xaml.UIElement::Visibility
+Windows.UI.Xaml.UIElement::VisibilityProperty
+Windows.UI.Xaml.UIElement::ContextFlyout
+Windows.UI.Xaml.UIElement::PointerPressedEvent
+Windows.UI.Xaml.UIElement::TransformToVisual
+Windows.UI.Xaml.UIElement::AddHandler
+Windows.UI.Xaml.UIElement::RemoveHandler
+Windows.UI.Xaml.DependencyObject::ReadLocalValue
+Windows.UI.Xaml.DependencyObject::ClearValue
+Windows.UI.Xaml.DependencyObject::SetValue
+Windows.UI.Xaml.DependencyProperty::UnsetValue
+Windows.UI.Xaml.FrameworkElement::FindName
+Windows.UI.Xaml.FrameworkElement::GetBindingExpression
+Windows.UI.Xaml.FrameworkElement::SetBinding
+Windows.UI.Xaml.Data.BindingExpression::ParentBinding
+Windows.UI.Xaml.XamlRoot::Content
+Windows.UI.Xaml.XamlRoot::RasterizationScale
+Windows.UI.Xaml.Media.VisualTreeHelper::GetChild
+Windows.UI.Xaml.Media.VisualTreeHelper::GetChildrenCount
+Windows.UI.Xaml.Media.VisualTreeHelper::GetParent
+Windows.UI.Xaml.Controls.ItemsControl::Items
+Windows.UI.Xaml.Controls.ItemsControl::ItemsSource
+Windows.UI.Xaml.Controls.ItemsControl::ItemTemplate
+Windows.UI.Xaml.Controls.ItemsControl::ContainerFromItem
+Windows.UI.Xaml.Controls.ItemCollection
+Windows.UI.Xaml.Controls.ContentPresenter::Content
+Windows.UI.Xaml.Controls.ContentPresenter::ContentTemplate
+Windows.UI.Xaml.Controls.ContentPresenter::CreateInstance
+Windows.UI.Xaml.Controls.ContentControl::Content
+Windows.UI.Xaml.Controls.Panel::Children
+Windows.UI.Xaml.Controls.UIElementCollection
+Windows.UI.Xaml.Controls.StackPanel::{CreateInstance, Orientation}
+Windows.UI.Xaml.Controls.Image::Source
+Windows.UI.Xaml.Media.Imaging.WriteableBitmap::{CreateInstanceWithDimensions, PixelBuffer, Invalidate}
+Windows.Storage.Streams.IBuffer::Capacity
+Windows.UI.Xaml.Controls.Button::{}
+Windows.UI.Xaml.Controls.Primitives.ButtonBase::Click
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::ShowAt
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::Hide
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::Closed
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::Closing
+Windows.UI.Xaml.Controls.Primitives.FlyoutBaseClosingEventArgs::Cancel
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::IsOpen
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::Placement
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::ShouldConstrainToRootBounds
+Windows.UI.Xaml.Controls.Primitives.FlyoutBase::OverlayInputPassThroughElement
+Windows.UI.Xaml.Controls.Flyout::{CreateInstance, Content, FlyoutPresenterStyle}
+Windows.UI.Xaml.Controls.TextBlock::{Text, Foreground, IsColorFontEnabled}
+Windows.UI.Xaml.Controls.Control::Background
+Windows.UI.Xaml.Controls.ToolTipService::SetToolTip
+Windows.UI.Xaml.Controls.ToolTip::{IsOpen, PlacementTarget}
+Windows.UI.Xaml.Controls.MenuFlyout::{CreateInstance, Items}
+Windows.UI.Xaml.Controls.MenuFlyoutItem::{CreateInstance, Text, Click}
+Windows.UI.Xaml.Automation.AutomationProperties::SetName
+Windows.UI.Xaml.Automation.AutomationProperties::GetName
+Windows.UI.Xaml.Automation.AutomationProperties::GetAutomationId
+Windows.UI.Xaml.Markup.XamlReader::Load
+Windows.UI.Xaml.Input.PointerEventHandler
+Windows.UI.Xaml.Input.PointerRoutedEventArgs::GetCurrentPoint
+Windows.UI.Xaml.Input.PointerRoutedEventArgs::Pointer
+Windows.UI.Xaml.Input.Pointer::{PointerId, PointerDeviceType}
+Windows.UI.Xaml.RoutedEventArgs::OriginalSource
+Windows.UI.Xaml.RoutedEventHandler
+Windows.UI.Input.PointerPoint::Properties
+Windows.UI.Input.PointerPointProperties::IsLeftButtonPressed
+Windows.UI.Input.PointerPointProperties::IsRightButtonPressed
+Windows.UI.Xaml.Media.GeneralTransform::TransformPoint
+Windows.UI.Xaml.Media.SolidColorBrush::{CreateInstance, Color}
+Windows.Foundation.PropertyValue::CreateString
+Windows.UI.Xaml.Controls.Grid::{ColumnDefinitions, GetColumn, SetColumn, GetRow, SetRow, GetColumnSpan, GetRowSpan, ColumnProperty}
+Windows.UI.Xaml.Controls.ColumnDefinition::{CreateInstance, Width}
+Windows.UI.Xaml.Controls.ColumnDefinitionCollection
+Windows.UI.Xaml.GridLength
+Windows.UI.Xaml.GridUnitType
+Windows.UI.Xaml.Hosting.WindowsXamlManager::{InitializeForCurrentThread, Close}

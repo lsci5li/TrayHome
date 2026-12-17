@@ -1,0 +1,32 @@
+name: 兼容性问题 / Compatibility
+description: 报告 Windows 11 托盘、启动或显示问题
+title: "[兼容性] "
+body:
+  - type: markdown
+    attributes:
+      value: 请勿上传原始配置文件。请先遮盖用户名、应用路径及其他个人信息。
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本与完整 OS Build
+      placeholder: 24H2 · 26100.7840 · x64
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TrayHome 启动器版本、运行版本与工作模式
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、预期和实际结果
+      description: 请说明显示器数量、缩放比例，以及是否使用其他任务栏修改工具。
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: 已脱敏的诊断摘要（可选）
+      description: 请仅提供相关的 HRESULT、layout、insertion 和 Grid.columns 行。
