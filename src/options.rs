@@ -1483,7 +1483,7 @@ pub fn autostart(enable: bool) -> io::Result<()> {
     }
 }
 
-fn dark_mode(theme: Theme) -> bool {
+pub(crate) fn dark_mode(theme: Theme) -> bool {
     match theme {
         Theme::Dark => true,
         Theme::Light => false,

@@ -15,10 +15,15 @@ use webview2_com::{Microsoft::Web::WebView2::Win32::*, *};
 use windows::core::{PCWSTR, PWSTR};
 use windows_sys::{
     Win32::{
-        Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM},
+        Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
+        Graphics::{
+            Dwm::{DWMWA_CAPTION_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute},
+            Gdi::{GetMonitorInfoW, HMONITOR, MONITOR_DEFAULTTONEAREST, MONITORINFO,
+                  MonitorFromPoint, MonitorFromRect, MonitorFromWindow},
+        },
         System::{Com::*, LibraryLoader::GetModuleHandleW, Registry::*},
         UI::{
-            HiDpi::{GetDpiForSystem, GetDpiForWindow},
+            HiDpi::{GetDpiForMonitor, GetDpiForSystem, GetDpiForWindow, GetSystemMetricsForDpi, MDT_EFFECTIVE_DPI},
             WindowsAndMessaging::*,
         },
     },
@@ -71,7 +76,7 @@ pub fn os_version() -> String {
         get("UBR")
     )
 }
-fn page(group: u32) -> String {
+fn page(group: u32, dark: bool) -> String {
     let c = reg(
         HKEY_CURRENT_USER,
         r"Software\Microsoft\Windows\DWM",
@@ -86,6 +91,7 @@ fn page(group: u32) -> String {
         (c >> 16) & 255
     );
     include_str!("../ui/index.html")
+        .replace("/*THEME*/", if dark { "dark" } else { "" })
         .replace("/*STYLE*/", include_str!("../ui/style.css"))
         .replace("/*GROUP*/", &group.to_string())
         .replace("/*ACCENT*/", &accent)
@@ -154,25 +160,64 @@ fn with_controller(f: impl FnOnce(&ICoreWebView2Controller)) {
         f(&c)
     }
 }
+fn work_area(monitor: HMONITOR) -> RECT {
+    let mut info = MONITORINFO {
+        cbSize: size_of::<MONITORINFO>() as u32,
+        ..Default::default()
+    };
+    unsafe {
+        if GetMonitorInfoW(monitor, &mut info) == 0 {
+            SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut info.rcWork as *mut RECT).cast(), 0);
+        }
+    }
+    info.rcWork
+}
+
+fn window_size(area: RECT, dpi: i32, width: i32, height: i32) -> (i32, i32) {
+    (
+        (width * dpi / 96).min((area.right - area.left) * 9 / 10),
+        (height * dpi / 96).min((area.bottom - area.top) * 9 / 10),
+    )
+}
+
 unsafe extern "system" fn proc(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     unsafe {
         match msg {
+            WM_GETICON if w == ICON_SMALL as usize || w == ICON_SMALL2 as usize => {
+                let dpi = if l > 0 { l as u32 } else { GetDpiForWindow(hwnd) };
+                let icon = LoadImageW(
+                    GetModuleHandleW(null()),
+                    101 as *const u16,
+                    IMAGE_ICON,
+                    GetSystemMetricsForDpi(SM_CXSMICON, dpi),
+                    GetSystemMetricsForDpi(SM_CYSMICON, dpi),
+                    LR_SHARED,
+                );
+                if icon.is_null() {
+                    DefWindowProcW(hwnd, msg, w, l)
+                } else {
+                    icon as LRESULT
+                }
+            }
             WM_GETMINMAXINFO => {
                 let dpi = GetDpiForWindow(hwnd) as i32;
                 let m = &mut *(l as *mut MINMAXINFO);
-                m.ptMinTrackSize.x = (735 * dpi / 96).min(GetSystemMetrics(SM_CXSCREEN));
-                m.ptMinTrackSize.y = (545 * dpi / 96).min(GetSystemMetrics(SM_CYSCREEN));
+                let area = work_area(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST));
+                (m.ptMinTrackSize.x, m.ptMinTrackSize.y) = window_size(area, dpi, 600, 420);
                 0
             }
             WM_DPICHANGED => {
                 let r = &*(l as *const RECT);
+                let area = work_area(MonitorFromRect(r, MONITOR_DEFAULTTONEAREST));
+                let width = (r.right - r.left).min(area.right - area.left);
+                let height = (r.bottom - r.top).min(area.bottom - area.top);
                 SetWindowPos(
                     hwnd,
                     null_mut(),
-                    r.left,
-                    r.top,
-                    r.right - r.left,
-                    r.bottom - r.top,
+                    r.left.clamp(area.left, area.right - width),
+                    r.top.clamp(area.top, area.bottom - height),
+                    width,
+                    height,
                     SWP_NOZORDER | SWP_NOACTIVATE,
                 );
                 0
@@ -252,6 +297,24 @@ fn handle(hwnd: HWND, mut input: Value) -> io::Result<Value> {
     }
 }
 
+fn set_title_theme(hwnd: HWND, dark: bool) {
+    // Match the WebView background while retaining the native caption and snap menu.
+    let background = if dark { 0x202020 } else { 0xf6f6f6 };
+    for (attribute, value) in [
+        (DWMWA_USE_IMMERSIVE_DARK_MODE, i32::from(dark)),
+        (DWMWA_CAPTION_COLOR, background),
+    ] {
+        unsafe {
+            DwmSetWindowAttribute(
+                hwnd,
+                attribute as u32,
+                (&value as *const i32).cast(),
+                size_of::<i32>() as u32,
+            );
+        }
+    }
+}
+
 fn initialize(
     hwnd: HWND,
     web: &ICoreWebView2,
@@ -304,6 +367,10 @@ fn initialize(
                 let s = CoTaskMemPWSTR::from(data).to_string();
                 if let Ok(input) = serde_json::from_str::<Value>(&s) {
                     match input["action"].as_str() {
+                        Some("theme") => {
+                            set_title_theme(hwnd, input["dark"] == true);
+                            return Ok(());
+                        }
                         Some("dirty") => {
                             DIRTY.set(input["value"] == true);
                             return Ok(());
@@ -390,8 +457,8 @@ fn show(hwnd: HWND, html: &str) -> io::Result<()> {
     }
 }
 
-pub fn run(group: u32) -> io::Result<()> {
-    let html = page(group);
+pub fn run(group: u32, dark: bool) -> io::Result<()> {
+    let html = page(group, dark);
     unsafe {
         let hr = CoInitializeEx(null(), COINIT_APARTMENTTHREADED as u32);
         if hr < 0 {
@@ -407,15 +474,18 @@ pub fn run(group: u32) -> io::Result<()> {
             ..Default::default()
         };
         RegisterClassW(&class);
-        let dpi = GetDpiForSystem() as i32;
-        let mut area = RECT::default();
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, (&mut area as *mut RECT).cast(), 0);
-        let width = (1060 * dpi / 96).min(area.right - area.left);
-        let height = (780 * dpi / 96).min(area.bottom - area.top);
+        let mut cursor = POINT::default();
+        GetCursorPos(&mut cursor);
+        let monitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
+        let area = work_area(monitor);
+        let mut dpi = GetDpiForSystem();
+        let mut y = dpi;
+        GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut dpi, &mut y);
+        let (width, height) = window_size(area, dpi as i32, 980, 700);
         let hwnd = CreateWindowExW(
             0,
             CLASS,
-            w!("TrayHome   ·   设置"),
+            w!("TrayHome"),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
             (area.left + area.right - width) / 2,
             (area.top + area.bottom - height) / 2,
@@ -429,6 +499,7 @@ pub fn run(group: u32) -> io::Result<()> {
         let result = if hwnd.is_null() {
             Err(io::Error::last_os_error())
         } else {
+            set_title_theme(hwnd, dark);
             let result = show(hwnd, &html);
             if let Some(c) = CONTROLLER.with(|slot| slot.take()) {
                 let _ = c.Close();
@@ -449,8 +520,17 @@ pub fn run(group: u32) -> io::Result<()> {
 mod tests {
     use super::*;
     #[test]
+    fn sizing_respects_dpi_and_secondary_work_area() {
+        let area = RECT { left: -1366, top: 0, right: 0, bottom: 728 };
+        assert_eq!(window_size(area, 96, 980, 700), (980, 655));
+        assert_eq!(window_size(area, 144, 980, 700), (1229, 655));
+        assert_eq!(window_size(area, 192, 600, 420), (1200, 655));
+    }
+
+    #[test]
     fn settings_are_embedded() {
-        let html = page(87);
+        let html = page(87, true);
+        assert!(html.contains(r#"<html lang="zh-CN" class="dark">"#));
         assert!(html.contains("initial=87,"));
         assert!(html.contains(env!("CARGO_PKG_VERSION")));
         assert!(html.contains("function bindIconName("));

@@ -7,8 +7,8 @@ use std::io;
 use trayhome_shell::identity::RegistryIcons;
 
 pub fn open(id: Option<GroupId>) -> io::Result<()> {
-    prepare_profile()?.read()?;
-    crate::webview::run(id.unwrap_or_default())
+    let theme = prepare_profile()?.read()?.theme;
+    crate::webview::run(id.unwrap_or_default(), options::dark_mode(theme))
 }
 
 pub fn request(input: Value) -> io::Result<Value> {

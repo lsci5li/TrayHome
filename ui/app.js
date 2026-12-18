@@ -18,20 +18,43 @@ let seq = 0,
   apps;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const names = ['外观设置', '常规设置', '分类管理', '图标库', '应用与规则', '配置管理', '运行状态'];
-const paths = [
-  'M3 5h18v13H3z M8 22h8 M12 18v4',
-  'M3 6h5m4 0h9M3 18h10m4 0h4 M8 3v6h4V3z M13 15v6h4v-6z',
-  'M2 6V4h8l3 3h9v13H2z M2 10h20',
-  'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  'M5 3v13q0 3 3 3h9 M5 7h12 M17 4h5v6h-5z M17 16h5v6h-5z',
-  'M4 4h13l4 4v13H4z M8 4v6h8V4 M8 21v-7h9v7',
-  'M2 12h5l3-8 4 16 3-8h5',
-  'M12 2a10 10 0 1 0 .01 0 M12 2a10 10 0 0 0 0 20z',
-  'M12 2v20M2 12h20M5 5l14 14M5 19L19 5',
-  'M3 7h18v10H3z M7 10h1m3 0h1m3 0h1M8 14h8',
-];
-const svg = (i) =>
-  `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`;
+const navIcons = ['appearance', 'settings', 'folder', 'library', 'rules', 'config', 'pulse'];
+const paths = {
+  appearance: 'M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9a2.5 2.5 0 0 1-2.5 2.5H5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5ZM8 21h8m-4-3.5V21M3 14h18',
+  settings: 'M3 6h3m5 0h10M3 12h11m5 0h2M3 18h5m5 0h8M6 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M14 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M8 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  folder: 'M2.5 7A2.5 2.5 0 0 1 5 4.5h4l3 3h7A2.5 2.5 0 0 1 21.5 10v7A2.5 2.5 0 0 1 19 19.5H5A2.5 2.5 0 0 1 2.5 17ZM3 10.5h18',
+  library: 'M5 3h3q2 0 2 2v3q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM16 3h3q2 0 2 2v3q0 2-2 2h-3q-2 0-2-2V5q0-2 2-2ZM5 14h3q2 0 2 2v3q0 2-2 2H5q-2 0-2-2v-3q0-2 2-2ZM16 14h3q2 0 2 2v3q0 2-2 2h-3q-2 0-2-2v-3q0-2 2-2Z',
+  rules: 'M5 8v7q0 3 3 3h7M5 10q0-4 4-4h6M2.5 5.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M15 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  config: 'M6 3h9l5 5v10a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h7V3M8 21v-7h8v7',
+  pulse: 'M2 12h5l3.5-8 4 16 3-8H22',
+  mode: 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19ZM12 3v18m3-15v12m3-9v6',
+  palette: 'M12 2.5a9.5 9.5 0 0 0 0 19c2.4 0 3-1.6 2-3.4-1.1-2.1.1-3.6 2.3-3.6H18c5.7 0 4.5-12-6-12ZM7 10h.6m2.6-3h.6m3.5.3h.6m2.3 3h.6',
+  size: 'M9 4H4v5m11 11h5v-5M4 4l6 6m4 4 6 6M15 4h5v5M4 15v5h5',
+  badge: 'M20 13v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4M14 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0M8 12h3m-3 4h8',
+  columns: 'M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM9 5v14m6-14v14',
+  spacing: 'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3m6-6 3 3-3 3',
+  opacity: 'M12 2C9 6 5 10 5 14a7 7 0 0 0 14 0c0-4-4-8-7-12ZM5 14h14m-12 3h10',
+  background: 'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 17l6-6 5 5 3-3 4 4M14 9a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
+  keyboard: 'M5 5h14q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V8q0-3 3-3ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15h8',
+  power: 'M12 3v9M7 5.5a8.5 8.5 0 1 0 10 0',
+  restore: 'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2',
+  export: 'M12 15V3M7 8l5-5 5 5M4 14v4q0 2 2 2h12q2 0 2-2v-4',
+  import: 'M12 3v12M7 10l5 5 5-5M4 14v4q0 2 2 2h12q2 0 2-2v-4',
+  position: 'M4 7h16l-3-3M20 17H4l3 3',
+  wifi: 'M2 8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0M12 19v.5',
+  sound: 'M3 9h4l5-5v16l-5-5H3ZM15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12',
+  collapse: 'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16M16.5 9l-3 3 3 3',
+  expand: 'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16M13.5 9l3 3-3 3',
+  down: 'M5 9l7 7 7-7',
+  next: 'M9 5l7 7-7 7',
+  plus: 'M5 12h14M12 5v14',
+  edit: 'M4 15.5 16 3.5a2 2 0 0 1 3 0l1.5 1.5a2 2 0 0 1 0 3l-12 12L3 21Z M14 5.5l4.5 4.5',
+  star: 'M12 2.5l3 6 6.7 1-4.9 4.7 1.2 6.7-6-3.2-6 3.2 1.2-6.7-4.9-4.7 6.7-1Z',
+  check: 'M4 12l5 5L20 6',
+  grip: 'M8 5v.3M16 5v.3M8 12v.3M16 12v.3M8 19v.3M16 19v.3',
+};
+const svg = (name, size = 19, filled = false) =>
+  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${name === 'grip' ? 3 : 1.75}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 function rpc(action, args = {}) {
   return new Promise((resolve, reject) => {
     pending.set(++seq, { resolve, reject });
@@ -57,7 +80,8 @@ window.onerror = (m) => say(m);
 const group = (id = selected) => d.groups.find((g) => g.id === +id);
 function dirty() {
   let changed = JSON.stringify(d) !== JSON.stringify(base);
-  $('#msg').textContent = changed ? '有未保存的修改' : '设置已同步';
+  $('footer').hidden = !changed;
+  $('#msg').textContent = '有未保存的修改';
   $('#save').disabled = $('#reset').disabled = !changed;
   chrome.webview.postMessage({ action: 'dirty', value: changed });
 }
@@ -66,6 +90,7 @@ function theme() {
     'dark',
     d.theme === 'dark' || (d.theme === 'system' && system.matches),
   );
+  chrome.webview.postMessage({ action: 'theme', dark: document.documentElement.classList.contains('dark') });
   let n = parseInt(accent.slice(1), 16),
     lum = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   document.documentElement.style.setProperty(
@@ -77,7 +102,17 @@ system.onchange = () => {
   theme();
   preview();
 };
+$('#toggle-nav').innerHTML = svg('collapse', 21);
+$('#toggle-nav').onclick = function () {
+  const compact = document.body.classList.toggle('compact-nav');
+  this.innerHTML = svg(compact ? 'expand' : 'collapse', 21);
+  this.setAttribute('aria-expanded', String(!compact));
+  this.title = compact ? '展开侧栏' : '收起侧栏';
+  this.setAttribute('aria-label', this.title);
+};
 function go(n) {
+  clearTimeout(timer);
+  $('#toast').style.display = 'none';
   resetLibrary();
   page = n;
   content.scrollTop = 0;
@@ -91,9 +126,10 @@ function render() {
     .map(
       (n, i) =>
         (i === 5 ? '<hr>' : '') +
-        `<button class="${i === page ? 'on' : ''}" onclick="go(${i})">${svg(i)}${n}</button>`,
+        `<button title="${n}" aria-label="${n}" class="${i === page ? 'on' : ''}" onclick="go(${i})">${svg(navIcons[i], 20)}<span>${n}</span></button>`,
     )
     .join('');
+  $('main').classList.toggle('wide', [2, 3, 4].includes(page));
   $('h1').textContent = names[page];
   $('#tools').innerHTML = '';
   content.replaceChildren();
@@ -158,6 +194,12 @@ function icon(l, size = 21) {
   }
   return `<span class="symbol ${color ? 'mono' : ''}" style="font-size:${size}px;color:${color || 'inherit'}">${glyph}</span>`;
 }
+let collapsed = false;
+function togglePreview() {
+  collapsed = !collapsed;
+  preview();
+  $('#preview button').focus({ preventScroll: true });
+}
 function preview() {
   if (!$('#preview')) return;
   let p = d.panel,
@@ -167,17 +209,17 @@ function preview() {
     (p.opacity < 100 && d.theme === 'system' ? '#777777' : null) ||
     (document.documentElement.classList.contains('dark') ? '#252525' : '#fafafa');
   let samples = ['🎧', '📧', '💬', '🗂️', '☁️', '🎵', '📷', '🌐', '📚', '🗓️'];
-  $('#preview').innerHTML = `<label>任务栏预览</label><div class="fly" style="background:${
+  $('#preview').innerHTML = `<button aria-expanded="${!collapsed}" onclick="togglePreview()">任务栏预览 ${svg(collapsed ? 'next' : 'down', 14)}</button><div class="fly" style="background:${
     bg +
     Math.round(p.opacity * 2.55)
       .toString(16)
       .padStart(2, '0')
-  };grid-template-columns:repeat(${p.columns},minmax(20px,${40 + p.spacing}px))">${samples
+  };grid-template-columns:repeat(${p.columns},minmax(22px,${40 + p.spacing}px))">${samples
     .slice(0, Math.min(p.columns * 2, Math.max(5, p.columns)))
     .map((s) => `<span style="line-height:${40 + p.spacing}px">${s}</span>`)
     .join(
       '',
-    )}</div><div class="tray"><span class="tile" style="background:${(l.color || d.default_look.color || '#708090') + '38'}">${icon(l, p.size)}${d.show_counts ? '<small>5</small>' : ''}</span>${svg(6)}<span>14:28</span></div>`;
+    )}</div><div class="tray"><span class="tile" style="background:${(l.color || d.default_look.color || '#708090') + '38'}">${icon(l, p.size)}${d.show_counts ? '<small>5</small>' : ''}</span><span class="system-icons">${svg('wifi', 17)}${svg('sound', 17)}</span><span>14:28</span></div>`;
 }
 function color(obj, k) {
   let o = obj === 'd.panel' ? d.panel : look(+obj.slice(5, -1));
@@ -194,7 +236,7 @@ function lookRows(id) {
       id ? '分类图标' : '默认图标',
       id && l.glyph == null && !l.icon_id ? '继承默认外观' : '彩色符号、单色符号或图片',
       icon(l) + btn('更换', 'picker(' + id + ')') + btn(id ? '继承' : '箭头', 'clearIcon(' + id + ')'),
-      3,
+      'library',
     ) +
     row(
       '显示模式',
@@ -208,9 +250,9 @@ function lookRows(id) {
         l.full_color ? 'color' : l.icon_color ? 'mono' : 'auto',
         'setMode(' + id + ',this.value)',
       ) + (l.icon_color ? color(obj, 'icon_color') : ''),
-      7,
+      'mode',
     ) +
-    row('图标底色', '在任务栏上以浅色衬底显示', color(obj, 'color'), 8)
+    row('图标底色', '在任务栏上以浅色衬底显示', color(obj, 'color'), 'palette')
   );
 }
 function setMode(id, value) {
@@ -236,36 +278,36 @@ function appearance() {
     'd.theme=this.value;render()',
   );
   content.innerHTML =
-    '<div class="preview" id="preview"></div><h3>分类图标</h3>' +
+    '<div class="preview-wrap"><div class="preview" id="preview"></div></div><h3>分类图标</h3>' +
     card(
       lookRows(0),
-      row('图标大小', '', range('size', 12, 26, ' px'), 0),
-      row('显示应用数量', '', toggle('show_counts', '显示应用数量'), 2),
+      row('图标大小', '', range('size', 12, 26, ' px'), 'size'),
+      row('显示应用数量', '', toggle('show_counts', '显示应用数量'), 'badge'),
     ) +
     '<h3>展开面板</h3>' +
     card(
-      row('每行图标', '超过两行后可滚动查看', range('columns', 1, 10, ' 个')),
-      row('额外间距', '', range('spacing', 0, 16, ' px')),
-      row('背景不透明度', '只调整背景，保留应用图标清晰度', range('opacity', 30, 100, '%')),
-      row('面板背景', '', color('d.panel', 'background')),
+      row('每行图标', '超过两行后可滚动查看', range('columns', 1, 10, ' 个'), 'columns'),
+      row('额外间距', '', range('spacing', 0, 16, ' px'), 'spacing'),
+      row('背景不透明度', '只调整背景，保留应用图标清晰度', range('opacity', 30, 100, '%'), 'opacity'),
+      row('面板背景', '', color('d.panel', 'background'), 'background'),
     );
   preview();
 }
 function general() {
   content.innerHTML =
     card(
-      row('登录时启动 TrayHome', '登录 Windows 后自动运行', toggle('auto_start', '登录时启动'), 0),
+      row('登录时启动 TrayHome', '登录 Windows 后自动运行', toggle('auto_start', '登录时启动'), 'power'),
       row(
         '恢复上次分类',
         '原生模式启动时恢复已保存的应用归属',
         toggle('restore_on_start', '恢复上次分类'),
-        2,
+        'restore',
       ),
     ) +
     '<h3>全局快捷键</h3>' +
     card(
       ...(d.groups.length
-        ? d.groups.map((g) => row(esc(g.name), '在后台运行时展开分类', keyEditor(g.id), 9))
+        ? d.groups.map((g) => row(esc(g.name), '在后台运行时展开分类', keyEditor(g.id), 'keyboard'))
         : ['<div class="empty">请先在分类管理中新建分类</div>']),
     );
 }
@@ -317,19 +359,20 @@ function removeGroup() {
   render();
 }
 function groups() {
-  $('#tools').innerHTML = btn('＋ 新建分类', 'addGroup()', 'primary');
+  $('#tools').innerHTML = btn(svg('plus', 16) + ' 新建分类', 'addGroup()', 'primary');
   let g = group();
   if (!g) {
     content.innerHTML = card('<div class="empty">新建一个分类，把常用应用放在一起。</div>');
     return;
   }
   content.innerHTML =
-    `<div class="split"><div>${card(...d.groups.map((i) => `<div class="group ${i === g ? 'active' : ''}" draggable="true" ondragstart="drag=${i.id}" ondragend="drag=null" ondragover="event.preventDefault()" ondrop="drop(${i.id})" onclick="selected=${i.id};render()"><span class="handle">⠿</span>${icon(i.look)}<span class="grow">${esc(i.name)}</span></div>`))}<p>拖动分类调整顺序。跨侧拖放时会跟随目标位置。</p></div><div><div class="preview" id="preview"></div>` +
+    `<div class="split"><div>${card(...d.groups.map((i) => `<div class="group ${i === g ? 'active' : ''}" draggable="true" ondragstart="drag=${i.id}" ondragend="drag=null" ondragover="event.preventDefault()" ondrop="drop(${i.id})" onclick="selected=${i.id};render()"><span class="handle">${svg('grip', 15)}</span>${icon(i.look)}<span class="grow" title="${esc(i.name)}">${esc(i.name)}</span></div>`))}<p>拖动分类调整顺序。跨侧拖放时会跟随目标位置。</p></div><div><div class="preview-wrap"><div class="preview" id="preview"></div></div>` +
     card(
       row(
         '分类名称',
         '',
         `<input id="name" value="${esc(g.name)}" oninput="group().name=this.value;$('.group.active .grow').textContent=this.value;dirty()">`,
+        'edit',
       ),
       row(
         '位置',
@@ -342,11 +385,17 @@ function groups() {
           g.position,
           'group().position=this.value;sortGroups();render()',
         ),
+        'position',
       ),
       lookRows(g.id),
-      row('快捷键', '', keyEditor(g.id)),
+      row('快捷键', '', keyEditor(g.id), 'keyboard'),
     ) +
     `<div class="bar">${btn('管理应用', 'go(4)')}${btn('删除分类', 'removeGroup()', 'danger')}</div></div></div>`;
+  const list = $('.split .card');
+  const active = list.querySelector('.active');
+  if (list.scrollHeight > list.clientHeight) {
+    list.scrollTop = active.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  }
   preview();
 }
 let pickerOpen = false,
@@ -386,14 +435,24 @@ function manage() {
 function library() {
   const box = pickerOpen ? modal : content;
   const caption = pickerOpen
-    ? `<h2 class="grow">选择图标 · ${esc(group(target)?.name || '默认图标')}</h2>${btn('关闭', 'modal.close()')}`
+    ? `<h2 class="grow">选择图标 · ${esc(group(target)?.name || '默认图标')}</h2>`
     : `<span>应用到</span>${select([[0, '默认图标'], ...targets()], target, 'target=+this.value;grid()')}<span class="grow"></span>`;
-  box.innerHTML = `<div class="bar">${caption}${btn(managing ? '完成' : '批量管理', 'manage()', managing ? 'on' : '')}</div>
+  const add = managing ? '' : `<button class="add-toggle" aria-expanded="false" onclick="toggleAdd(this)">${svg('plus', 15)} 添加图标</button>`;
+  box.innerHTML = `<div class="bar library-tools">${caption}${add}${btn(managing ? '完成' : '批量管理', 'manage()', managing ? 'on' : '')}${pickerOpen ? btn('关闭', 'modal.close()') : ''}</div>
+ ${managing ? '' : `<div class="bar add-icons" hidden><input id="custom" class="grow" aria-describedby="notice" oninput="$('#notice').textContent=''" placeholder="粘贴 1–5 个 Emoji" aria-label="添加 Emoji" onkeydown="if(event.key==='Enter'&&!event.isComposing)customIcon()">${btn('添加 Emoji', 'customIcon()')}${btn('导入图片', "$('#pic').click()")}<input hidden type="file" id="pic" accept="image/png,image/jpeg,image/bmp,image/gif" onchange="upload(this.files[0]);this.value=''"></div>`}
+ <small id="notice" role="status"></small>
  <div class="library-nav">${['全部', '收藏', '最近使用'].map((t) => btn(t, "switchTab('" + t + "')", t === tab ? 'on' : '')).join('')}<span class="grow"></span><input type="search" placeholder="搜索图标" aria-label="搜索图标" value="${esc(search)}" oninput="search=this.value;choice='';marked.clear();grid()"></div>
  <div class="tiles"></div>
  <div class="bar selection" id="chosen"></div>
- ${managing ? '' : `<div class="bar add-icons"><input id="custom" class="grow" placeholder="粘贴 1–5 个 Emoji" aria-label="添加 Emoji" onkeydown="if(event.key==='Enter'&&!event.isComposing)customIcon()">${btn('添加 Emoji', 'customIcon()')}${btn('导入图片', "$('#pic').click()")}<input hidden type="file" id="pic" accept="image/png,image/jpeg,image/bmp,image/gif" onchange="upload(this.files[0]);this.value=''"></div><small id="notice" role="status"></small>`}`;
+`;
   grid();
+}
+function toggleAdd(button) {
+  const panel = $('.add-icons');
+  panel.hidden = !panel.hidden;
+  $('#notice').textContent = '';
+  button.setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) $('#custom').focus();
 }
 function entries() {
   const icons = d.icons.map((i) => ({
@@ -412,7 +471,17 @@ function pick(id) {
   if (managing) {
     if (marked.has(id)) marked.delete(id);
     else marked.add(id);
-  } else choice = id;
+  } else {
+    choice = id;
+    // Keep the clicked button alive for keyboard focus and the second click.
+    for (const button of $('.tiles').children) {
+      const active = button.dataset.icon === id;
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    updateSelection(entries());
+    return;
+  }
   grid();
 }
 function markAll() {
@@ -422,25 +491,40 @@ function markAll() {
   grid();
 }
 function renderTiles(list) {
+  const current = look(target);
+  const used = current.icon_id || (current.glyph == null && d.default_look.icon_id);
   const tiles = $('.tiles'),
     scroll = tiles.scrollTop;
   tiles.innerHTML =
     list
       .map((i) => {
         const active = managing ? marked.has(i.id) : choice === i.id;
-        return `<button data-icon="${i.id}" class="${active ? 'selected' : ''}" aria-pressed="${active}" title="${esc(i.n)}" onclick="pick('${i.id}')">${icon({ icon_id: i.ref, full_color: true }, 25)}<small>${esc(i.n)}</small>${managing ? '<i class="tick">' + (active ? '✓' : '') + '</i>' : d.favorites.includes(i.id) ? '<i>★</i>' : ''}</button>`;
+        return `<button data-icon="${i.id}" class="${active ? 'selected' : ''}" aria-pressed="${active}" title="${esc(i.n)}" onclick="pick('${i.id}')" ondblclick="if(!managing)useIcon()">${!managing && used === i.ref ? '<span class="used" title="当前图标">' + svg('check', 13) + '</span>' : ''}${icon({ icon_id: i.ref, full_color: true }, 25)}<small>${esc(i.n)}</small>${managing ? '<i class="tick">' + (active ? svg('check', 13) : '') + '</i>' : d.favorites.includes(i.id) ? '<i>' + svg('star', 13, true) + '</i>' : ''}</button>`;
       })
       .join('') ||
     `<div class="empty">${search ? '没有匹配的图标' : tab === '全部' ? '添加 Emoji 或导入图片开始使用' : tab === '收藏' ? '在「全部」中选择图标并点击收藏' : '使用过的图标将显示在这里'}</div>`;
   tiles.scrollTop = scroll;
 }
 function grid() {
-  const list = entries(),
-    x = list.find((i) => i.id === choice);
+  const list = entries();
   renderTiles(list);
+  updateSelection(list);
+}
+function updateSelection(list) {
+  const x = list.find((i) => i.id === choice);
+  const current = icon(look(target));
+  const label = x
+    ? `<label class="icon-label">
+        <span>当前 ${current} → 待应用 ${icon({ icon_id: x.ref, full_color: true })}</span>
+        <span class="rename">
+          <input id="icon-name" aria-label="图标库名称" title="点击修改图标名称，不影响分类名称" placeholder="图标名称" value="${esc(x.n)}">
+          <span aria-hidden="true">${svg('edit', 15)}</span>
+        </span>
+      </label>`
+    : '当前图标　' + current;
   $('#chosen').innerHTML = managing
     ? `<span class="grow">已选 ${marked.size} / ${list.length}</span>${btn(marked.size && marked.size === list.length ? '取消全选' : '全选', 'markAll()')}<button class="danger" onclick="deleteIcons()" ${marked.size ? '' : 'disabled'}>删除所选</button>`
-    : `<span class="grow">${x ? '<label class="icon-label">已选择<input id="icon-name" aria-label="图标库名称" title="点击修改图标名称，不影响分类名称" placeholder="图标名称" value="' + esc(x.n) + '"><span aria-hidden="true">✎</span></label>' : '当前图标　' + icon(look(target))}</span>${x ? btn(d.favorites.includes(x.id) ? '★ 已收藏' : '☆ 收藏', 'favorite()') + btn('使用此图标', 'useIcon()', 'primary') : '<small>' + list.length + ' 个图标</small>'}`;
+    : `<span class="grow">${label}</span>${x ? btn(d.favorites.includes(x.id) ? svg('star', 15, true) + ' 已收藏' : svg('star', 15) + ' 收藏', 'favorite()') + btn('使用此图标', 'useIcon()', 'primary') : '<small>' + list.length + ' 个图标</small>'}`;
   if (x && !managing) bindIconName(x);
 }
 function bindIconName(x) {
@@ -502,7 +586,7 @@ function useIcon() {
   if (pickerOpen) modal.close();
   else {
     grid();
-    say('已选择，保存设置后生效');
+    if (JSON.stringify(d) !== JSON.stringify(base)) say('已应用到草稿，保存后生效');
   }
 }
 function deleteIcons() {
@@ -704,8 +788,8 @@ function moveApp(i, v) {
 async function config() {
   content.innerHTML =
     card(
-      row('导出配置', '包含图标、应用标识和快捷键，分享前请检查隐私。', btn('导出 JSON', 'exportData()'), 5),
-      row('导入配置', '先载入草稿，点击保存后生效。', btn('选择文件', "restore('import')"), 2),
+      row('导出配置', '包含图标、应用标识和快捷键，分享前请检查隐私。', btn('导出 JSON', 'exportData()'), 'export'),
+      row('导入配置', '先载入草稿，点击保存后生效。', btn('选择文件', "restore('import')"), 'import'),
     ) + '<h3>自动备份</h3><p>每次修改已保存的配置前保留快照，最近 10 份可恢复。</p><div id="history"></div>';
   let files = await rpc('history');
   if (!$('#history')) return;
@@ -716,6 +800,7 @@ async function config() {
           new Date(+f.slice(5, 18)).toLocaleString('zh-CN'),
           '本地备份',
           btn('载入', "restore('restore','" + f + "')"),
+          'restore',
         ),
       )
       .join('') || '<div class="empty">还没有历史备份</div>',
@@ -743,10 +828,10 @@ async function inspectLayout(){
 async function statusPage() {
   $('#tools').innerHTML = btn('导出控件树','inspectLayout()')+' '+btn('重新检测', 'render()');
   content.innerHTML =
-    card(row('TrayHome 0.1.0', 'Windows x64 · 本地检测', '', 6), '<pre>正在检测…</pre>') +
+    card(row('TrayHome 0.1.0', 'Windows x64 · 本地检测', '', 'pulse'), '<pre>正在检测…</pre>') +
     card(
-      row('图标资源', '初始提供 30 个常用应用图标。具体字形由系统字体决定。', '', 3),
-      row('兼容模式', '使用菜单管理分类。原生箭头、面板外观和拖放仅在原生模式下可用。', '', 0),
+      row('图标资源', '初始提供 30 个常用应用图标。具体字形由系统字体决定。', '', 'library'),
+      row('兼容模式', '使用菜单管理分类。原生箭头、面板外观和拖放仅在原生模式下可用。', '', 'appearance'),
     );
   let s = await rpc('status').catch((e) => '检测失败 · ' + e.message);
   if ($('pre')) $('pre').textContent = s;
@@ -783,6 +868,6 @@ async function load() {
   render();
 }
 load().catch((e) => {
-  $('#msg').textContent = e.message;
+  say(e.message);
   content.innerHTML = '<p>无法读取配置，请检查配置文件或备份。</p>';
 });
