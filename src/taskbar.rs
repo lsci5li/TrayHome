@@ -507,6 +507,7 @@ struct Session {
     settings: Settings,
     restore: RestorePolicy,
     icons: Vec<NativeIcon>,
+    overflow_layout: Option<crate::overflow_layout::Layout>,
     hidden: BTreeMap<usize, Hidden>,
     session_placements: BTreeMap<usize, GroupId>,
     popup: Option<GroupPopup>,
@@ -576,6 +577,7 @@ fn bind_primary_taskbar(window: HWND) -> Result<()> {
             settings,
             restore,
             icons: Vec::new(),
+            overflow_layout: None,
             hidden: BTreeMap::new(),
             session_placements: BTreeMap::new(),
             popup: None,
@@ -716,11 +718,24 @@ impl Session {
                 Some((container.as_raw() as usize, container.clone()))
             })
             .collect();
+        let wrap = targets.values().find_map(|icon| {
+            let parent =
+                VisualTreeHelper::GetParent(&icon.cast::<DependencyObject>().ok()?).ok()?;
+            (runtime_name(&parent) == "Windows.UI.Xaml.Controls.WrapGrid")
+                .then(|| parent.cast::<Panel>().ok())
+                .flatten()
+        });
         self.hidden.retain(|id, _| targets.contains_key(id));
         for (id, element) in targets {
             if let std::collections::btree_map::Entry::Vacant(entry) = self.hidden.entry(id) {
                 entry.insert(Hidden::new(element)?);
             }
+        }
+        if self.overflow_layout.as_ref().map(|layout| &layout.panel) != wrap.as_ref() {
+            self.overflow_layout = wrap.map(crate::overflow_layout::Layout::new).transpose()?;
+        }
+        if let Some(layout) = &mut self.overflow_layout {
+            layout.compact()?;
         }
         if let Some(mut popup) = self.popup.take() {
             let icons: Vec<_> = self
@@ -894,6 +909,16 @@ impl Session {
         unsafe { SetTimer(self.window, POPUP_TIMER, 25, None) };
         self.render_buttons()
     }
+}
+
+pub(crate) fn overflow_updated() {
+    SESSION.with(|slot| {
+        if let Ok(mut session) = slot.try_borrow_mut()
+            && let Some(layout) = session.as_mut().and_then(|s| s.overflow_layout.as_mut())
+        {
+            let _ = layout.compact();
+        }
+    });
 }
 
 impl Drop for Session {
@@ -1565,7 +1590,7 @@ fn element_name(element: &DependencyObject) -> String {
         .unwrap_or_default()
 }
 
-fn find(
+pub(crate) fn find(
     root: &DependencyObject,
     matches: impl Fn(&DependencyObject) -> bool,
 ) -> Option<DependencyObject> {
@@ -1847,6 +1872,7 @@ fn exercise_layouts() -> Result<()> {
             r#"<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">{inner}</Grid>"#
         ))
     };
+    crate::overflow_layout::exercise()?;
     let old = root(
         r#"<StackPanel x:Name="SystemTrayFrameGrid" Orientation="Horizontal"><Border x:Name="NotifyIconStack"/><Border x:Name="NotificationAreaIcons"/></StackPanel>"#,
     )?;

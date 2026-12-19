@@ -23,6 +23,7 @@ mod diagnostic_api {
 mod diagnostics;
 mod grid;
 pub mod identity;
+mod overflow_layout;
 pub mod protocol;
 pub mod settings;
 mod taskbar;
