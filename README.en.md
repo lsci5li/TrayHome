@@ -20,4 +20,4 @@ The 24H2 Grid layout change has passed isolated XAML tests. Verification on a li
 
 Use Rust 1.93 or later with the x64 MSVC target, Visual Studio C++ Build Tools and Windows SDK. Run `cargo test --locked` and `cargo build --release --locked` from the repository root.
 
-Source code is available under the [MIT license](LICENSE). Distribution notices are in the release archive.
+TrayHome uses the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Distribution notices are in the release archive.

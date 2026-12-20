@@ -58,4 +58,4 @@ cargo build --release --locked
 
 将 `target/x86_64-pc-windows-msvc/release` 中的 `trayhome.exe` 和 `trayhome_shell.dll` 放在同一目录。设置页面随 Rust 程序编译，无需单独构建。
 
-[MIT 许可证](LICENSE) · [更新记录](CHANGELOG.md) · [下载校验值](https://github.com/lsci5li/TrayHome/releases/download/v0.1.0/SHA256SUMS.txt)
+[MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE) · [更新记录](CHANGELOG.md) · [下载校验值](https://github.com/lsci5li/TrayHome/releases/download/v0.1.0/SHA256SUMS.txt)
