@@ -94,4 +94,4 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo build --release --locked
 ~~~
 
-从 target\x86_64-pc-windows-msvc\release 取 trayhome.exe 和 trayhome_shell.dll。界面资源由 Rust 在编译时读取 ui 目录，无需单独构建设置程序。源代码采用 MIT 许可证。发布包的 LICENSE 还包含第三方声明。
+从 target\x86_64-pc-windows-msvc\release 取 trayhome.exe 和 trayhome_shell.dll。界面资源由 Rust 在编译时读取 ui 目录，无需单独构建设置程序。本项目采用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](../LICENSE)。发布包的 LICENSE 还包含第三方声明。
