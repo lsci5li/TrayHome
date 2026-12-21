@@ -1,6 +1,6 @@
 # TrayHome for Windows 11
 
-[Download v0.1.0 for x64](https://github.com/lsci5li/TrayHome/releases/download/v0.1.0/TrayHome-v0.1.0-win-x64.zip) · [中文](README.md) · [Report an issue](https://github.com/lsci5li/TrayHome/issues)
+[Download latest for x64](https://github.com/lsci5li/TrayHome/releases/latest/download/TrayHome-win-x64.zip) · [中文](README.md) · [Report an issue](https://github.com/lsci5li/TrayHome/issues)
 
 TrayHome groups notification icons into collapsible folders on the primary Windows 11 taskbar. The settings interface is in Simplified Chinese.
 

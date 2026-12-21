@@ -96,6 +96,7 @@ fn page(group: u32, dark: bool) -> String {
         .replace("/*GROUP*/", &group.to_string())
         .replace("/*ACCENT*/", &accent)
         .replace("/*APP*/", include_str!("../ui/app.js"))
+        .replace("/*VERSION*/", env!("CARGO_PKG_VERSION"))
 }
 
 fn create_controller(hwnd: HWND) -> webview2_com::Result<ICoreWebView2Controller> {

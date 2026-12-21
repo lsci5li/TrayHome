@@ -6,7 +6,7 @@
 <p align="center">Group Windows 11 tray icons into collapsible folders.</p>
 
 <p align="center">
-  <a href="https://github.com/lsci5li/TrayHome/releases/download/v0.1.0/TrayHome-v0.1.0-win-x64.zip"><b>下载 Windows x64 · v0.1.0</b></a> ·
+  <a href="https://github.com/lsci5li/TrayHome/releases/latest/download/TrayHome-win-x64.zip"><b>下载 Windows x64 最新版</b></a> ·
   <a href="docs/guide.zh-CN.md">使用说明</a> ·
   <a href="README.en.md">English</a> ·
   <a href="https://github.com/lsci5li/TrayHome/issues">反馈问题</a>
@@ -26,7 +26,7 @@
 
 ## 开始使用
 
-1. 下载 [Windows x64 便携包](https://github.com/lsci5li/TrayHome/releases/download/v0.1.0/TrayHome-v0.1.0-win-x64.zip)，完整解压到可写目录。保留同目录的 `trayhome_shell.dll`。
+1. 下载 [Windows x64 便携包](https://github.com/lsci5li/TrayHome/releases/latest/download/TrayHome-win-x64.zip)，完整解压到可写目录。保留同目录的 `trayhome_shell.dll`。
 2. 双击 `TrayHome.exe`，右键通知区域内的 TrayHome 图标，选择 **新建分组**。找不到图标时，先展开系统隐藏区。
 3. 在原生模式下，把应用的托盘图标拖到新建的分组上。单击 TrayHome 自己的图标可打开设置。
 
@@ -45,6 +45,12 @@ v0.1.0 增加了对 24H2 中部分 Grid 布局的适配。独立 Windows XAML �
 
 如果启动异常，请在 **运行状态** 查看启动器版本、运行版本和工作模式。需要反馈时请使用 [兼容性问题模板](https://github.com/lsci5li/TrayHome/issues/new?template=compatibility.yml)。诊断文件可包含应用信息和本地路径，请先脱敏。
 
+## 自动发布
+
+每次推送到 `main` 后，GitHub Actions 会按顺序测试并构建 Windows x64 便携包。测试或打包失败时保留上一个正式版。发布时从最新的正式版本标签递增补丁号，版本号只写入构建环境，不会产生额外提交。
+
+[查看发布进度](https://github.com/lsci5li/TrayHome/actions/workflows/release.yml) · [历史版本和更新说明](https://github.com/lsci5li/TrayHome/releases)
+
 ## 从源码构建
 
 准备 x64 Windows、Rust 1.93+、Visual Studio C++ Build Tools 和 Windows SDK。项目默认使用 MSVC 目标。
@@ -58,4 +64,4 @@ cargo build --release --locked
 
 将 `target/x86_64-pc-windows-msvc/release` 中的 `trayhome.exe` 和 `trayhome_shell.dll` 放在同一目录。设置页面随 Rust 程序编译，无需单独构建。
 
-[MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE) · [更新记录](CHANGELOG.md) · [下载校验值](https://github.com/lsci5li/TrayHome/releases/download/v0.1.0/SHA256SUMS.txt)
+[MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE) · [更新记录](CHANGELOG.md) · [下载校验值](https://github.com/lsci5li/TrayHome/releases/latest/download/SHA256SUMS.txt)

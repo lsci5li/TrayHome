@@ -828,7 +828,7 @@ async function inspectLayout(){
 async function statusPage() {
   $('#tools').innerHTML = btn('导出控件树','inspectLayout()')+' '+btn('重新检测', 'render()');
   content.innerHTML =
-    card(row('TrayHome 0.1.0', 'Windows x64 · 本地检测', '', 'pulse'), '<pre>正在检测…</pre>') +
+    card(row('TrayHome /*VERSION*/', 'Windows x64 · 本地检测', '', 'pulse'), '<pre>正在检测…</pre>') +
     card(
       row('图标资源', '初始提供 30 个常用应用图标。具体字形由系统字体决定。', '', 'library'),
       row('兼容模式', '使用菜单管理分类。原生箭头、面板外观和拖放仅在原生模式下可用。', '', 'appearance'),
