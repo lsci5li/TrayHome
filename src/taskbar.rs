@@ -657,9 +657,15 @@ impl Session {
                 .filter(|s| !s.is_empty())
                 .or_else(|| old.map(|o| o.1.clone()))
                 .unwrap_or_default();
-            icon.durable_id = old
-                .and_then(|o| o.0.clone())
-                .or_else(|| registry.identify(&icon.label));
+            let previous_id = old.and_then(|o| o.0.clone());
+            icon.durable_id = match previous_id {
+                Some(id) if id.stable.starts_with("label:") => registry
+                    .identify(&icon.label)
+                    .filter(|next| !next.stable.starts_with("label:"))
+                    .or(Some(id)),
+                Some(id) => Some(id),
+                None => registry.identify(&icon.label),
+            };
         }
         let mut counts = BTreeMap::new();
         for id in icons.iter().filter_map(|icon| icon.durable_id.as_ref()) {
@@ -673,6 +679,26 @@ impl Session {
             {
                 icon.durable_id = None;
             }
+        }
+        let live = counts
+            .iter()
+            .filter(|(_, count)| **count == 1)
+            .map(|(key, _)| key.as_str())
+            .collect();
+        if self
+            .settings
+            .placements
+            .keys()
+            .chain(&self.settings.excluded)
+            .any(|key| key.starts_with("label:"))
+            && registry.migrate_labels(&mut self.settings.clone(), &live)
+            && let Ok(next) = self.store.update(|settings| {
+                registry.migrate_labels(settings, &live);
+                Ok(())
+            })
+        {
+            self.settings.placements = next.placements;
+            self.settings.excluded = next.excluded;
         }
         self.session_placements
             .retain(|id, _| icon_ids.contains(id));
