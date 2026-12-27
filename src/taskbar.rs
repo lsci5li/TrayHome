@@ -43,6 +43,8 @@ const MODEL: &str = "SystemTray.IconViewModel";
 const DRAG_TIMER: usize = 1;
 const POPUP_TIMER: usize = 2;
 const LAYOUT_TIMER: usize = 3;
+const ICON_TIMER: usize = 4;
+const ICON_DELAYS: [u32; 5] = [250, 750, 2000, 4000, 8000];
 const RETRY_DELAYS: [u32; 3] = [2000, 5000, 10000];
 const REFRESH: WPARAM = 6;
 const APPLY_ENABLE: WPARAM = 7;
@@ -255,6 +257,20 @@ unsafe extern "system" fn window_proc(
 ) -> LRESULT {
     if message == WM_TIMER && command == LAYOUT_TIMER {
         let _ = std::panic::catch_unwind(|| retry_layout(window));
+        return 0;
+    }
+    if message == WM_TIMER && command == ICON_TIMER {
+        let _ = std::panic::catch_unwind(|| {
+            operate(|session| {
+                unsafe { KillTimer(window, ICON_TIMER) };
+                if session.icon_retry.armed {
+                    session.icon_retry.armed = false;
+                    session.icon_retry.step += 1;
+                    session.refresh()?;
+                }
+                Ok(())
+            });
+        });
         return 0;
     }
     if message == WM_TIMER && command == DRAG_TIMER {
@@ -493,6 +509,39 @@ struct Drag {
     hover_since: Instant,
 }
 
+impl Drag {
+    fn sample(&mut self, point: POINT, held: bool, dx: i32, dy: i32) {
+        self.last = point;
+        // A timer can first see cursor movement after the click has ended.
+        if held {
+            self.crossed_threshold |=
+                (point.x - self.start.x).abs() >= dx || (point.y - self.start.y).abs() >= dy;
+        }
+    }
+}
+
+#[derive(Default)]
+struct IconRetry {
+    pending: BTreeSet<usize>,
+    step: usize,
+    armed: bool,
+}
+
+impl IconRetry {
+    // Tooltip changes need not produce another visual-tree notification.
+    fn update(&mut self, pending: BTreeSet<usize>) -> Option<u32> {
+        let added = !pending.is_subset(&self.pending);
+        if added {
+            self.step = 0;
+        }
+        self.pending = pending;
+        if self.pending.is_empty() || (self.armed && !added) {
+            return None;
+        }
+        ICON_DELAYS.get(self.step).copied()
+    }
+}
+
 struct Session {
     window: HWND,
     island: HWND,
@@ -507,6 +556,7 @@ struct Session {
     settings: Settings,
     restore: RestorePolicy,
     icons: Vec<NativeIcon>,
+    icon_retry: IconRetry,
     overflow_layout: Option<crate::overflow_layout::Layout>,
     hidden: BTreeMap<usize, Hidden>,
     session_placements: BTreeMap<usize, GroupId>,
@@ -577,6 +627,7 @@ fn bind_primary_taskbar(window: HWND) -> Result<()> {
             settings,
             restore,
             icons: Vec::new(),
+            icon_retry: IconRetry::default(),
             overflow_layout: None,
             hidden: BTreeMap::new(),
             session_placements: BTreeMap::new(),
@@ -679,6 +730,22 @@ impl Session {
             {
                 icon.durable_id = None;
             }
+        }
+        // Duplicate keys stay unassigned until the old tray icon disappears.
+        let pending = icons
+            .iter()
+            .filter(|icon| {
+                icon.durable_id
+                    .as_ref()
+                    .is_none_or(|id| id.stable.starts_with("label:"))
+            })
+            .map(|icon| icon.object_id)
+            .collect();
+        if let Some(delay) = self.icon_retry.update(pending) {
+            self.icon_retry.armed = unsafe { SetTimer(self.window, ICON_TIMER, delay, None) } != 0;
+        } else if self.icon_retry.pending.is_empty() && self.icon_retry.armed {
+            unsafe { KillTimer(self.window, ICON_TIMER) };
+            self.icon_retry.armed = false;
         }
         let live = counts
             .iter()
@@ -949,6 +1016,7 @@ pub(crate) fn overflow_updated() {
 
 impl Drop for Session {
     fn drop(&mut self) {
+        unsafe { KillTimer(self.window, ICON_TIMER) };
         unsafe { KillTimer(self.window, DRAG_TIMER) };
         self.close_group();
         self.hidden.clear();
@@ -1168,7 +1236,6 @@ fn drag_tick() {
         let Some(drag) = session.drag.as_mut() else {
             return Ok(());
         };
-        drag.last = point;
         if cancelled || key_down(VK_ESCAPE) {
             if let DragSource::Group(id) = drag.source {
                 session.suppressed_click = Some((id, Instant::now() + Duration::from_millis(350)));
@@ -1178,8 +1245,7 @@ fn drag_tick() {
             return session.render_buttons();
         }
         let (dx, dy) = unsafe { (GetSystemMetrics(SM_CXDRAG), GetSystemMetrics(SM_CYDRAG)) };
-        drag.crossed_threshold |=
-            (point.x - drag.start.x).abs() >= dx || (point.y - drag.start.y).abs() >= dy;
+        drag.sample(point, left, dx, dy);
         if left {
             let target = drag.crossed_threshold.then_some(target).flatten();
             if drag.target != target {
@@ -1838,6 +1904,54 @@ pub fn trace_error(operation: &str, error: &Error) {
 #[cfg(test)]
 mod compatibility_tests {
     use super::*;
+
+    #[test]
+    fn movement_after_release_cannot_start_a_drag() {
+        let start = POINT { x: 10, y: 10 };
+        let mut drag = Drag {
+            source: DragSource::Icon {
+                object: 1,
+                origin: Some(1),
+            },
+            start,
+            last: start,
+            pointer_id: None,
+            crossed_threshold: false,
+            target: None,
+            hover_since: Instant::now(),
+        };
+        drag.sample(POINT { x: 13, y: 10 }, true, 4, 4);
+        drag.sample(POINT { x: 100, y: 100 }, false, 4, 4);
+        assert!(!drag.crossed_threshold);
+        drag.sample(POINT { x: 10, y: 14 }, true, 4, 4);
+        drag.sample(start, false, 4, 4);
+        assert!(drag.crossed_threshold);
+    }
+
+    #[test]
+    fn icon_retry_handles_overlap_and_stops_when_resolved() {
+        let mut retry = IconRetry::default();
+        assert_eq!(retry.update([1].into()), Some(ICON_DELAYS[0]));
+        retry.armed = true;
+        assert_eq!(retry.update([1].into()), None);
+        assert_eq!(retry.update([1, 2].into()), Some(ICON_DELAYS[0]));
+        retry.armed = false;
+        retry.step += 1;
+        assert_eq!(retry.update([2].into()), Some(ICON_DELAYS[1]));
+        assert_eq!(retry.update(BTreeSet::new()), None);
+        assert_eq!(retry.update([2].into()), Some(ICON_DELAYS[0]));
+    }
+
+    #[test]
+    fn unresolved_icons_do_not_poll_forever_or_block_new_icons() {
+        let mut retry = IconRetry::default();
+        for delay in ICON_DELAYS {
+            assert_eq!(retry.update([1].into()), Some(delay));
+            retry.step += 1;
+        }
+        assert_eq!(retry.update([1].into()), None);
+        assert_eq!(retry.update([1, 2].into()), Some(ICON_DELAYS[0]));
+    }
     #[test]
     fn supports_named_wrappers_and_native_classes() {
         assert_eq!(
