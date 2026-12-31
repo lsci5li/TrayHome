@@ -2,7 +2,7 @@ Windows.UI.Xaml.FrameworkElement::Name
 Windows.UI.Xaml.FrameworkElement::DataContext
 Windows.UI.Xaml.FrameworkElement::ActualWidth
 Windows.UI.Xaml.FrameworkElement::ActualHeight
-Windows.UI.Xaml.FrameworkElement::{Width, Height, RequestedTheme}
+Windows.UI.Xaml.FrameworkElement::{Width, Height, Margin, MarginProperty, RequestedTheme}
 Windows.UI.Xaml.FrameworkElement::IsLoaded
 Windows.UI.Xaml.Hosting.DesktopWindowXamlSource::Content
 Windows.UI.Xaml.UIElement::XamlRoot
@@ -81,7 +81,7 @@ Windows.UI.Xaml.Controls.ColumnDefinitionCollection
 Windows.UI.Xaml.GridLength
 Windows.UI.Xaml.GridUnitType
 Windows.UI.Xaml.Hosting.WindowsXamlManager::{InitializeForCurrentThread, Close}
-Windows.UI.Xaml.UIElement::{RenderTransform, RenderTransformProperty, Measure, Arrange}
+Windows.UI.Xaml.UIElement::{RenderTransform, RenderTransformProperty, Measure, Arrange, DesiredSize}
 Windows.UI.Xaml.FrameworkElement::LayoutUpdated
 Windows.UI.Xaml.Controls.Primitives.LayoutInformation::GetLayoutSlot
 Windows.UI.Xaml.Media.TranslateTransform::{CreateInstance, X, Y}
